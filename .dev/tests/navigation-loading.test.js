@@ -127,3 +127,12 @@ test("pre-paint sidebar cache is invalidated by identity, version and LuCI menu 
     assert.equal(restore(options), "", JSON.stringify(options));
   assert.match(header, /ctx\?\.authsession/);
 });
+
+test("header loads cbi.js unconditionally for LuCI bootstrap while gating translations on !blank_page", () => {
+  const headMatch = header.match(/<head>([\s\S]*?)<\/head>/);
+  assert.ok(headMatch, "header.ut must contain a <head>...</head> block");
+
+  const pattern =
+    /\{%\s*if\s*\(!blank_page\):\s*%\}\s*<script\s+src="\{\{\s*dispatcher\.build_url\('admin\/translations',\s*dispatcher\.lang\)\s*\}\}"><\/script>\s*\{%\s*endif\s*%\}\s*<script\s+src="\{\{\s*resource\s*\}\}\/cbi\.js"><\/script>/;
+  assert.match(headMatch[1], pattern);
+});
